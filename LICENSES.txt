@@ -39,3 +39,14 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+----
+strokes.js: made from KanjiVG (https://kanjivg.tagaini.net/)
+
+Copyright (C) 2009-2024 Ulrich Apel
+Licensed under Creative Commons Attribution-ShareAlike 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: only the kanji taught in Japanese elementary schools, hiragana and
+katakana were kept, and each stroke was reduced to a short list of points.
+strokes.js itself is distributed under the same license (CC BY-SA 3.0).
