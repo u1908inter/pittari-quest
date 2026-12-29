@@ -81,7 +81,7 @@ img.pre{display:none}.bear{position:relative;aspect-ratio:1;flex:none}.bear canv
 #grid button.on{background:var(--ink);color:#fff}#grid button:disabled{opacity:.45;cursor:default}
 #who{display:flex;gap:10px;justify-content:center;margin-top:6px}#who button{background:var(--ink);color:#fff;border-radius:14px;min-height:46px;padding:0 16px;font-size:16px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #who #torep,#who #tozk{background:#fff;color:var(--ink)}
-#plist{display:grid;gap:10px;width:100%;max-width:360px}#plist button{background:#fff;border-radius:16px;min-height:62px;font-size:21px;font-weight:900;box-shadow:0 5px 0 var(--ink);overflow-wrap:anywhere;padding:6px 14px}
+#ask{z-index:20;justify-content:safe center}#askb{width:min(34vw,18vh,130px);margin-top:30px}#askl small{display:block;font-size:14px;font-weight:700}#askl .on{background:var(--ink)!important;color:#fff;box-shadow:0 5px 0 var(--pink)!important}#askn{font-size:15px;font-weight:700}#plist,#askl{display:grid;gap:10px;width:100%;max-width:360px}#plist button,#askl button{background:#fff;border-radius:16px;min-height:62px;font-size:21px;font-weight:900;box-shadow:0 5px 0 var(--ink);overflow-wrap:anywhere;padding:6px 14px}
 #reg{display:grid;gap:12px;width:100%;max-width:360px;text-align:left}#reg input[type=text]{width:100%;min-height:58px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:900 22px "M PLUS Rounded 1c",sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
 #reg label{font-size:16px}#reg input[type=checkbox]{width:24px;height:24px;vertical-align:-6px;accent-color:var(--pink)}
 #report{display:block;overflow:auto;background:#fff;padding:0;text-align:left;touch-action:pan-y}
@@ -122,6 +122,7 @@ img.pre{display:none}.bear{position:relative;aspect-ratio:1;flex:none}.bear canv
  <div class="bs"><h3>もどす</h3><p>書き出した ひかえから、記録を もどします。</p><label class="sm" style="position:relative"><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain"><span>ファイルを えらぶ</span></label><button class="sm" id="bkp">文字を はりつける</button><div id="bkr"></div></div>
  <div class="bs" id="bktw" hidden><textarea id="bkt" aria-label="ひかえの 文字" spellcheck="false"></textarea><button class="sm" id="bkg">この 文字から 読みこむ</button></div>
  <button class="go sub" id="bkx">もどる</button></section>
+ <section class="scr sheet" id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div class="bear" id="askb" data-p="2"></div><h2 id="askh">だれが あそぶ？</h2><div id="askl"></div><div id="askn">ほかの ひとが あそぶと、いまの ぼうけんは おわるよ</div><button class="go sub" id="aska">あたらしい ひと</button></section>
  <section class="scr sheet" id="regs" hidden><h2 id="regh">なまえを おしえてね</h2><form id="reg" autocomplete="off"><input type="text" id="pname" maxlength="10" placeholder="ニックネーム" aria-label="なまえ"><div class="note" id="pnote" style="color:var(--ink)">本名じゃなくて ニックネームで いいよ</div><div>なんねんせい？</div><div class="gr" id="gr"></div><label id="inh"><input type="checkbox" id="inhc" checked> これまでの つづきから はじめる</label><button class="go" id="regok" style="max-width:none">とうろくする</button><button type="button" class="go sub" id="tobk2" style="max-width:none">ひかえから もどす</button><button type="button" class="go sub" id="rback" style="max-width:none">もどる</button></form></section>
  <section class="scr" id="zukan" hidden><div id="zhead"><div class="row"><h2 id="zh">ずかん</h2><button class="ic" id="zclose">もどる</button></div><div id="zinfo"></div></div><div id="zbody"></div><div id="zd" hidden><div id="zc" role="dialog" aria-modal="true"></div></div></section>
  <section class="scr" id="report" hidden><div id="rhead"><div class="row"><h2 id="rname"></h2><button class="ic" id="rclose" style="flex:none">もどる</button></div><div class="tab"><button id="t1">たし算・ひき算</button><button id="t3">ことば</button><button id="t2">漢字</button><button id="t4">九九・わり算</button><button id="t5">都道府県</button></div><div class="key"><div class="num" id="rate"></div><div id="ratesub"></div></div></div><div id="rbody"></div></section>
@@ -149,7 +150,7 @@ async function push(p){if(!ready||!p)return;if(busy[p.id]){again[p.id]=1;return}
 async function pull(){if(!cloud)return;const q=await cloud.get();for(const d of q.docs){const v=d.data();let p=PL.list.find(x=>x.id===d.id);if(v.del){PL.list=PL.list.filter(x=>x.id!==d.id);if(me&&me.id===d.id){me=null;PL.cur=null;S=fill();if(!g.mode)title()}continue}
   if(p&&(p.rev||0)>=v.rev)continue;let o;try{o=JSON.parse(v.json)}catch(e){continue}if(p&&p===me&&g.mode)continue;if(!p){p={id:d.id};PL.list.push(p)}p.name=String(v.name).slice(0,10);p.rev=v.rev;p.at=v.at;p.S=fill(o);if(p===me)S=p.S}
  PL.list.sort((a,b)=>(a.at||0)-(b.at||0));if(!q.metadata||!q.metadata.fromCache){ready=true;for(const p of PL.list){const d=q.docs.find(x=>x.id===p.id);if(!d||d.data().rev<(p.rev||0))push(p)}}
- local();if(!g.mode){who();if(!$('players').hidden)players()}}
+ local();if(!g.mode){who();if(!$('players').hidden)players()}if(!$('ask').hidden)PL.list.length?askList():askEnd();else if(!asked&&!g.mode&&!$('title').hidden)askWho()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(me){clearTimeout(timer);push(me)}}else if(cloud&&!g.mode)pull().catch(()=>{})});
 // ---------- きろく ----------
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1218,6 +1219,15 @@ function players(){only('players');$('plist').innerHTML=PL.list.map(p=>`<button 
 $('pnote').textContent+='。きろくは この 端末の 中だけに のこります';let edit=false,gsel=0;const gr=()=>$('gr').innerHTML=[1,2,3,4,5,6].map(i=>`<button type="button" data-g="${i}" aria-pressed="${i===gsel}">${i}年生</button>`).join('');
 $('gr').onclick=e=>{const b=e.target.closest('button');if(b){gsel=+b.dataset.g;gr()}};
 function regs(ed){edit=ed===true;only('regs');gsel=edit?S.grade:0;gr();$('regh').textContent=edit?'学年を おしえてね':'なまえを おしえてね';$('regok').textContent=edit?'けってい':'とうろくする';$('pname').value=edit?me.name:'';$('tobk2').hidden=edit||PL.list.length>0;$('inh').hidden=edit||!(old&&!PL.used&&(old.f1>1||old.f4>1))}
+// ひらいた とき・スリープから もどった ときに、だれが あそぶか きく
+let asked=false;
+const busyG=()=>!!(g.mode||F&&!$('card').hidden);
+function askList(){const b=busyG();$('askn').hidden=!b||PL.list.length<2;$('aska').hidden=PL.list.length>=8;$('askl').innerHTML=[...PL.list].sort((x,y)=>(y===me)-(x===me)).map(p=>`<button data-id="${esc(p.id)}" class="${p===me?'on':''}">${esc(p.name)}<small>${p===me&&b?'つづきから':(p.S&&p.S.grade?p.S.grade+'ねんせい　':'')+'Lv'+lvOf(p.S&&p.S.xp||0)}</small></button>`).join('')}
+function askWho(){if(!PL.list.length||!$('regs').hidden||!$('bk').hidden)return false;asked=true;held=null;clearTimeout(ft);askList();$('ask').hidden=false;$('ask').scrollTop=0;return true}
+function askEnd(){$('ask').hidden=true}
+const cardGo=()=>{if(!F||$('card').hidden)return;if(auto)show();else if(F.back&&F.hit)ft=setTimeout(go1,900)};
+$('askl').onclick=e=>{const b=e.target.closest('button');if(!b)return;askEnd();if(me&&b.dataset.id===me.id)return cardGo();clearTimeout(ft);F=null;want=0;if(me){clearTimeout(timer);push(me)}enter(b.dataset.id)};
+$('aska').onclick=()=>{askEnd();clearTimeout(ft);F=null;want=0;title();regs()};
 function enter(id){use1(id);const w=want;want=0;title();if(w)kinds(w)}
 $('towho').onclick=()=>{want=0;PL.list.length?players():regs();if(cloud)pull().catch(()=>{})};$('addp').onclick=()=>regs();$('pback').onclick=title;$('rback').onclick=()=>edit?title():PL.list.length?players():title();
 $('plist').onclick=e=>{const b=e.target.closest('button');if(b)enter(b.dataset.id)};
@@ -1778,7 +1788,7 @@ $('ce').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.a==='again
 $('ca').onclick=()=>{if(F&&F.back&&!auto){go1();if(!F)return}auto=!auto;if(F){if(auto)F.used=true;F.back=false;F.lock=false;show()}};
 $('cb').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.contains('nx')?go1():F&&F.back?0:answer(+b.dataset.i)};$('cc').onclick=()=>go1();
 document.addEventListener('keydown',e=>{if($('card').hidden||!F||auto||e.repeat)return;if(F.back){if(e.key==='ArrowRight')go1()}else if(/^[1-4]$/.test(e.key))answer(+e.key-1)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(ft);else if(F&&auto)show();else if(F&&F.back&&F.hit)ft=setTimeout(go1,900)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(ft);else if(!askWho())cardGo()});
 // ---------- ずかん ----------
 const sh5=k=>k.id==='北海道'?'北海道':k.id.slice(0,-1);let zfrom='title',zk1=null,zreg='',zcur=[],zi=0;
 const JD={};for(const l of `卑弥呼|弥生時代|うらないで 国を まとめたと いわれる 女王
@@ -1956,7 +1966,7 @@ function draw(dt){face(dt);c.setTransform(1,0,0,1,0,0);if(bgc)c.drawImage(bgc,0,
  const z=BQ();if(z&&(g.q||g.fb)){c.setTransform(k,0,0,k,0,0);const y=z.y+z.h/2,l=g.q?isP()?[g.q.l1.replace('県庁所在地',yomi),/「/.test(g.q.l2)?g.q.l2:yomi(g.q.l2)]:[clue(g.q)]:g.fb,ok=!g.q;c.fillStyle=ok?'#fff6c9':'#fff';c.fillRect(20,z.y,360,z.h);c.strokeStyle=INK;c.lineWidth=5;c.strokeRect(20,z.y,360,z.h);const n=l.filter(Boolean).length,u=n>1?z.h*.225:0,f=n<2?25:isP()?21:18;txt(l[0],200,y-u+1,f,ok?'#d8264a':INK,0,344);if(n>1)txt(l[1],200,y+u+1,f,ok?INK:'#d8264a',0,344)}}
 function resize(){const b=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!b.width)return;K=b.width/W;cv.width=Math.round(b.width*d);cv.height=Math.round(b.height*d);H=b.height/K}
 const ro=new ResizeObserver(()=>{resize();bg()});ro.observe($('stage'));
-let last=0;function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(stop>0)stop-=dt;else for(let i=0;i<2;i++)step(dt/2);hdt=dt;draw(dt);domBears(dt);requestAnimationFrame(loop)}
-if(PL.cur)use1(PL.cur);title();yomiGo();requestAnimationFrame(loop);
+let last=0,wall=Date.now();function loop(t){const dt=Math.min(.033,(t-last)/1000||0),nw=Date.now();last=t;if(nw-wall>20000&&!document.hidden&&$('ask').hidden)askWho();wall=nw;if(!$('ask').hidden){domBears(dt);return requestAnimationFrame(loop)}if(stop>0)stop-=dt;else for(let i=0;i<2;i++)step(dt/2);hdt=dt;draw(dt);domBears(dt);requestAnimationFrame(loop)}
+if(PL.cur)use1(PL.cur);title();yomiGo();askWho();requestAnimationFrame(loop);
 }
 </script></body></html>
