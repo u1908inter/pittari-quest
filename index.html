@@ -5,7 +5,7 @@
 <meta name="description" content="小学1〜6年生の 無料 学習ゲーム。算数（九九・わり算・分数・筆算）、漢字1026字の読みと書き順、国語、理科、社会（都道府県・世界の国）を、単元から えらぶ 4択ドリルと バトルで。登録なし、スマホの ブラウザで あそべる。">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="canonical" href="https://u1908inter.github.io/pittari-quest/">
-<meta name="author" content="u1908inter"><meta name="theme-color" content="#ffc92e">
+<meta name="author" content="u1908inter"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ピッタリ"><meta name="theme-color" content="#ffc92e">
 <meta property="og:type" content="website"><meta property="og:title" content="ピッタリ・クエスト"><meta property="og:description" content="小学1〜6年の 算数・国語・理科・社会が ゲームになる。漢字の 書きじゅんも 見てくれる。登録なし・無料。"><meta property="og:url" content="https://u1908inter.github.io/pittari-quest/"><meta property="og:image" content="https://u1908inter.github.io/pittari-quest/og.png"><meta name="twitter:card" content="summary_large_image">
 <script>window.goatcounter=(h=>{const p=/(^|\.)plicy\.net$/.test(h);return{allow_frame:p,path:()=>p?'/pittari-quest/plicy':h==='u1908inter.github.io'?'/pittari-quest/':'/pittari-quest/other'}})(location.hostname)</script>
 <script data-goatcounter="https://u1908inter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -110,6 +110,8 @@ img.pre{display:none}.bear{position:relative;aspect-ratio:1;flex:none}.bear canv
 #zd{position:fixed;inset:0;background:#0b1230b3;z-index:5;display:grid;place-items:center;padding:16px}#zd[hidden]{display:none}#zc{background:#fff;color:var(--ink);border-radius:22px;padding:18px;width:min(100%,420px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:10px;text-align:center}#zs1{overflow:auto;min-height:0;display:grid;grid-auto-rows:max-content;align-content:start;gap:10px;justify-items:center;touch-action:pan-y}#zc h3{margin:0!important;font-size:25px!important;line-height:1.3;overflow-wrap:anywhere}#zc .p{font-size:74px;line-height:1.1;font-weight:900}#zc .p.t{font-size:32px}#zc .p img{width:130px;height:130px;display:block}#zc p{margin:0;font-size:17px;line-height:1.6}#zc dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;text-align:left;width:100%;font-size:17px;line-height:1.5}#zc dt{color:#4a5474;font-size:14px;padding-top:2px;white-space:nowrap}#zc dd{margin:0}#zc .map{width:min(100%,38vh)}#zc .map .hit{background:var(--pink)}#zc .map span{color:transparent}#zc .st{color:#8a5a00;font-size:15px}#zc .bt{display:flex;gap:8px;width:100%}#zc .bt button{flex:1;min-height:48px;border-radius:12px;background:#e9ecf4;color:var(--ink);font-size:17px}#zc .bt .go1{background:var(--pink);color:#fff}#zbody{padding:0 16px 30px}#zbody h3{font-size:19px;margin:20px 0 8px}
 .sm{background:#eef0f6;border-radius:12px;min-height:46px;padding:0 14px;font-size:15px}
 </style>
+<style>#apd{border:0;border-radius:22px;padding:20px 18px;width:min(92vw,400px);max-height:90dvh;overflow:auto;color:var(--ink);background:#fff;font-size:16px;line-height:1.6}#apd::backdrop{background:#1c2747cc}#apd h2{font-size:22px;text-align:center;margin-bottom:10px}#apd img{display:block;width:84px;border-radius:20px;margin:0 auto 10px}#apd ol{margin:8px 0;padding-left:1.5em}#apd p{margin:8px 0}#apd .nt{background:#fff3c9;border-radius:12px;padding:10px 12px;font-size:14px}#apd .go{width:100%;max-width:none;margin-top:10px}#apd .sub{background:var(--sun)}@media(max-height:640px){#apd img{width:56px;border-radius:14px}#apd{padding:14px 16px;line-height:1.5}#apd p,#apd ol{margin:5px 0}}#apd svg{width:1.3em;height:1.3em;vertical-align:-.3em}</style>
+<dialog id="apd" aria-labelledby="aph"></dialog>
 <div id="app">
  <div id="top" hidden><button class="ic" id="home">もどる</button><b id="fl"></b><div id="prog"><div id="bar"></div></div><button class="ic" id="snd">音 ON</button></div>
  <div id="stage"><canvas id="cv"></canvas></div>
@@ -2501,5 +2503,25 @@ function resize(){const b=$('stage').getBoundingClientRect(),d=Math.min(2,device
 const ro=new ResizeObserver(()=>{resize();bg()});ro.observe($('stage'));
 let last=0,wall=Date.now();function loop(t){const dt=Math.min(.033,(t-last)/1000||0),nw=Date.now();last=t;if(nw-wall>20000&&!document.hidden&&$('ask').hidden)askWho();wall=nw;if(!$('ask').hidden){domBears(dt);return requestAnimationFrame(loop)}if(stop>0)stop-=dt;else for(let i=0;i<2;i++)step(dt/2);hdt=dt;draw(dt);domBears(dt);requestAnimationFrame(loop)}
 if(PL.cur)use1(PL.cur);title();yomiGo();askWho();requestAnimationFrame(loop);
+// ---------- アプリとして 起動（ホーム画面に 追加・オフライン・自動更新） ----------
+(()=>{const h=location.hostname,ok='serviceWorker'in navigator&&window.top===window&&(h==='u1908inter.github.io'||h==='localhost');if(!ok)return;
+const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua),inapp=/ Line\/|FBA[NV]|Instagram|Twitter|; wv\)/.test(ua),app=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let ev=null,fresh=false;const b=document.createElement('button');b.className='go sub';b.id='toapp';b.textContent='アプリに する';b.hidden=app();$('tobk').after(b);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventListener('appinstalled',()=>{ev=null;b.hidden=true;if($('apd').open)$('apd').close()});
+const share='<svg viewBox="0 0 24 24" fill="none" stroke="#1668c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const how=()=>inapp?'<p>いまの 画面からは 追加できません。メニューから「'+(ios?'Safari':'Chrome')+'で ひらく」などを えらんで、もう1回 ためしてください。</p>'
+ :ios?'<ol><li>共有ボタン '+share+' を おす（見えないときは「…」の 中）</li><li>「ホーム画面に 追加」を えらぶ</li><li>「追加」を おす</li></ol><p class="nt"><b>きろくは 自動では うつりません。</b>先に「きろくの ひかえ」で ひかえを とってください。アプリを ひらいたら、「ひかえから もどす」で つづきから あそべます。</p>'
+ :and?'<ol><li>ブラウザの メニュー「︙」を おす</li><li>「ホーム画面に 追加」か「アプリを インストール」を えらぶ</li></ol><p class="nt">おなじ ブラウザで 追加すれば、きろくは そのまま つかえます。</p>'
+ :'<p>ChromeやEdgeでは、アドレスバーの 右の インストールの しるしから 追加できます。Macの Safariでは、共有ボタンの「Dockに 追加」です。</p>';
+b.onclick=async()=>{if(ev){const e=ev;ev=null;e.prompt();try{await e.userChoice}catch(_){}return}
+ $('apd').innerHTML='<img src="icon-192.png" alt=""><h2 id="aph">アプリに する</h2><p>おうちの 人と いっしょに やってね。ホーム画面から すぐに ひらけて、電波が なくても あそべます。</p>'+how()+(ios&&!inapp?'<button class="go sub" id="apb">きろくの ひかえを とる</button>':'')+'<button class="go" id="apx">とじる</button>';
+ $('apd').showModal();$('apx').onclick=()=>$('apd').close();if($('apb'))$('apb').onclick=()=>{$('apd').close();$('tobk').click()}};
+// 新しい版が 入ったら、タイトルに いるときだけ 読みなおす（あそんでいる とちゅうは まつ）
+const idle=()=>!g.mode&&(!$('title').hidden||!$('ask').hidden)&&!$('apd').open,re=()=>{if(fresh&&idle())location.reload()};
+const had=!!navigator.serviceWorker.controller;let n=0;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had&&!n++)return;fresh=true;re()});
+navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;re();r.update().catch(()=>{})})).catch(()=>{});
+if(app()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
+
 }
 </script></body></html>
