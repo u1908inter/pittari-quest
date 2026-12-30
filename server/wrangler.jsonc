@@ -1,0 +1,10 @@
+{
+  // ピッタリ・クエスト 見守り：1家庭 = 1つの Durable Object
+  "name": "pittari-mimamori",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "FAMILY", "class_name": "Family" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Family"] }]
+  // 招待コードは Cloudflare の画面で「INVITE」という名前の Secret として登録する（ここには書かない）
+}
