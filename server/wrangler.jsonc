@@ -1,5 +1,5 @@
 {
-  // うずくまドリル 見守り：1家庭 = 1つの Durable Object
+  // うずまきドリル 見守り：1家庭 = 1つの Durable Object
   "name": "pittari-mimamori",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
