@@ -4567,11 +4567,19 @@ deal=(f=>function(k,u,l){f(k,u,l);if(F&&!$('card').hidden&&!auto){const d=DK.fin
 wgo=(f=>function(q){f(q);beg('write','書き','漢字を書く')})(wgo);
 rec=(f=>function(m,ok,o={}){f(m,ok,o);ans(GJ[m],ok,o.s,o.w)})(rec);
 recS=(f=>function(j,ok,o={}){f(j,ok,o);ans(j,ok,o.s,(o.w||'').replace(/^えらんだ 答え：/,''))})(recS);
+// これまで ぜんぶの 集計：日ごと・教科ごと、単元や 種類ごと、九九、おぼえた カード
+const sum9=S=>{try{const t=S.st||{},ds={},tp=[],ok=v=>Array.isArray(v)&&v[0]+v[1]>0,ad=(d,j,v)=>{const o=ds[d]||(ds[d]={}),a=o[j]||(o[j]=[0,0]);a[0]+=v[0];a[1]+=v[1]};
+ for(const d in t.day||{})for(const k in t.day[d]){const v=t.day[d][k],j=k.startsWith('s:')?k.slice(2):GJ[+k.slice(1)];if(j&&ok(v))ad(d,j,v)}
+ for(const k in t.un||{}){const u=UL.find(x=>x.id===k);if(u&&ok(t.un[k]))tp.push([u.g+'年 '+u.n,u.s,...t.un[k]])}
+ for(const k in t.sv||{}){if(!ok(t.sv[k]))continue;const n=k.startsWith('n:')?k.slice(2):SET[k]&&SET[k].nm;if(n)tp.push([n==='10'?'10を 作る':n,k.startsWith('n:')?'算数':GJ[MSET[k]]||'算数',...t.sv[k]])}
+ if(ok(t.m4))tp.push(['九九・わり算の ゲーム','算数',...t.m4]);if(t.sj&&ok(t.sj['書き']))tp.push(['漢字を 書く','書き',...t.sj['書き']]);
+ const G=S.grade||1,dc=me&&me.S===S?DK.filter(d=>!d.gen).map(d=>{const l=d.l();return[d.n,d.s,l.filter(c=>S.fq[c.id]>0).length,l.length,l.some(c=>c.id in S.fq)]}).filter(x=>x[4]).map(x=>x.slice(0,4)):null;
+ return{ds,tp,ku:t.fact||{},dc,g:G}}catch(e){return null}};
 // ---------- 送信 ----------
 let busy9=false,tm9=0;const push9=async(force)=>{if(!on9||busy9)return;let o=rd();if(!o.sec||!force&&!Object.keys(o.dirty).length&&PL.list.every(p=>o.sent[p.id]))return;busy9=true;const s=o.sec;try{
  for(const id of Object.keys(o.sent))if(!PL.list.some(p=>p.id===id)){await MMC.req(s,'DELETE',o.sent[id]);const q=rd();delete q.sent[id];delete q.log[id];delete q.dirty[id];wr(q)}
  for(const p of PL.list){o=rd();if(o.sec!==s)break;if(!force&&!o.dirty[p.id]&&o.sent[p.id])continue;const L=o.log[p.id]||{ss:[],ms:[]},doc=await MMC.docId(s,o.dev,p.id),dy={},D9=p.S.st&&p.S.st.day||{};for(const d in D9)dy[d]=Object.values(D9[d]).reduce((a,v)=>Array.isArray(v)?[a[0]+v[0],a[1]+v[1]]:a,[0,0]);
-  const b=await MMC.seal(s,doc,{v:1,id:p.id,name:p.name,grade:p.S.grade||1,lv:lvOf(p.S.xp||0),at:Date.now(),ss:L.ss,ms:L.ms,day:dy});await MMC.req(s,'PUT',doc,{b});const q=rd(),L2=q.log[p.id]||{ss:[]},e=x=>x.length?x[x.length-1].e:0;if(e(L2.ss)===e(L.ss))delete q.dirty[p.id];q.sent[p.id]=doc;q.at=Date.now();q.err='';wr(q)}
+  const b=await MMC.seal(s,doc,{v:1,id:p.id,name:p.name,grade:p.S.grade||1,lv:lvOf(p.S.xp||0),at:Date.now(),ss:L.ss,ms:L.ms,day:dy,st:sum9(p.S)});await MMC.req(s,'PUT',doc,{b});const q=rd(),L2=q.log[p.id]||{ss:[]},e=x=>x.length?x[x.length-1].e:0;if(e(L2.ss)===e(L.ss))delete q.dirty[p.id];q.sent[p.id]=doc;q.at=Date.now();q.err='';wr(q)}
  }catch(e){const q=rd();if(e.code==='none'&&q.sec===s){q.sec='';q.sent={};q.err='gone'}else q.err=e.code||'net';wr(q)}busy9=false;if($('mmd').open)draw()};
 const soon=(t=4e3)=>{clearTimeout(tm9);tm9=setTimeout(()=>push9(),t)};
 setInterval(()=>{if(!document.hidden)push9()},6e4);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur&&last&&busyG())upd();last=0;push9()}else if(busyG())last=Date.now()});addEventListener('online',()=>soon(500));soon(2500);
@@ -4579,7 +4587,7 @@ fin=(f=>function(){f();if(cur)upd();soon()})(fin);result=(f=>function(){f();if(c
 // ---------- 設定の 画面（保護者むけ） ----------
 if(on9){const b=document.createElement('button');b.className='go sub';b.id='tomm';b.textContent='おうちの人の 見守り';($('toapp')||$('tobk')).after(b);const D=$('mmd');let v='',msg='',ng=false,join='';
 const ERR={invite:'招待コードがちがいます。',closed:'サーバーの準備がまだできていません（招待コードが未設定です）。',none:'つなぎ先が見つかりません。保護者ページで記録を全部消した場合は、もう一度はじめから設定してください。',token:'つなぐコードがちがいます。',full:'つなげる数の上限です。',size:'記録が大きすぎて送れませんでした。'},er=e=>ERR[e]||'サーバーにつながりませんでした。電波を確かめて、もう一度お試しください。';
-const when=t=>{const d=new Date(t);return d.getMonth()+1+'月'+d.getDate()+'日 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},agr='<label class="mk"><input type="checkbox" id="mma"> 保護者です。下の内容を送ることに同意します</label><p class="nt">送るもの：この端末に登録した人のニックネーム・学年・レベル、学習した時刻と時間、正解数、間違えた問題。<br>記録は端末の中で暗号化してから送ります。読めるのは、保護者用のリンクを持っている人だけです。最後の記録から180日たつと自動で消えます。</p>';
+const when=t=>{const d=new Date(t);return d.getMonth()+1+'月'+d.getDate()+'日 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},agr='<label class="mk"><input type="checkbox" id="mma"> 保護者です。下の内容を送ることに同意します</label><p class="nt">送るもの：この端末に登録した人のニックネーム・学年・レベル、学習した時刻と時間、教科や単元ごとの正解数、間違えた問題。<br>記録は端末の中で暗号化してから送ります。読めるのは、保護者用のリンクを持っている人だけです。最後の記録から180日たつと自動で消えます。</p>';
 const draw=async()=>{const o=rd(),m=msg?`<p class="ms ${ng?'ng':''}" role="status">${esc(msg)}</p>`:'';
  if(o.sec){const l=MMC.base()+'oya.html#k='+o.sec;D.innerHTML=`<h2 id="mmh">見守り：オン</h2>${m}<p>保護者のスマホで読み取ってください。開いたページをブックマークすると、いつでも見られます。</p><div id="mmq"></div><button class="go" id="mms">保護者にリンクを送る</button><button class="go sub" id="mmc">リンクをコピー</button><p class="nt">このリンクを知っている人は、だれでも記録を見られます。家族以外には送らないでください。</p><p>送っている人：${PL.list.map(p=>esc(p.name)).join('・')||'なし'}<br>最後に送った日時：${o.at?when(o.at):'まだ'}${o.err&&o.err!=='gone'?'<br><b>'+esc(er(o.err))+'</b>':''}</p><button class="go sub" id="mmp">いま送る</button><button class="go sub" id="mmo">${v==='off'?'もう一度おすと、この端末からの送信を止めます':'この端末からの送信を止める'}</button><button class="go" id="mmx">とじる</button>`;
   MMC.qr(l).then(q=>{if($('mmq'))$('mmq').innerHTML=q}).catch(()=>{});$('mms').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'うずまきドリル 見守り',url:l});else{await navigator.clipboard.writeText(l);say9('リンクをコピーしました。')}}catch(e){}};$('mmc').onclick=async()=>{try{await navigator.clipboard.writeText(l);say9('リンクをコピーしました。')}catch(e){prompt('このリンクをコピーしてください',l)}};
