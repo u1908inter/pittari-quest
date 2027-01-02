@@ -1,5 +1,5 @@
 // うずまきドリル：オフラインでも あそべるように する
-const V='pittari-8ba194a5c4',FONT='pittari-font',FILES=["./", "strokes.js", "uzukuma.png", "flags.webp", "icon.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "manifest.webmanifest", "oya.html", "oya.webmanifest", "qr.js", "hogosha.html"];
+const V='pittari-b72eda753e',FONT='pittari-font',FILES=["./", "strokes.js", "uzukuma.png", "flags.webp", "icon.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "manifest.webmanifest", "oya.html", "oya.webmanifest", "qr.js", "hogosha.html"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:'reload'}).then(r=>{if(!r.ok)throw new Error(f);return c.put(f,r)})))).then(()=>self.skipWaiting())));
 // おなじ サイトの ほかの ゲームの ものは さわらない
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('pittari-')&&n!==V&&n!==FONT).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
