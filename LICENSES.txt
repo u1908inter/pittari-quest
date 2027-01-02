@@ -52,6 +52,11 @@ katakana were kept, and each stroke was reduced to a short list of points.
 strokes.js itself is distributed under the same license (CC BY-SA 3.0).
 
 ----
+効果音: VCSL (Versilian Community Sample Library) の楽器の録音を加工したもの
+https://github.com/sgossner/VCSL
+CC0 1.0 Universal (Public Domain Dedication)
+
+----
 qr.js: QR Code Generator for JavaScript 2.0.4 (minified)
 
 Copyright (c) 2009 Kazuhiko Arase
